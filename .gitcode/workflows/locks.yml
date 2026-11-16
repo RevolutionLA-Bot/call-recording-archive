@@ -1,0 +1,29 @@
+name: locks
+
+# flock 分支（Linux/macOS）在开发机（Windows）上从未执行过；这里在 GitCode 流水线里
+# 跑 scripts/test_lock.py 的真身（不打桩），并跑 scripts/test_jobs.py 校验工作台
+# 按钮表与 pipeline.py 子命令一一对应。两者都不碰 GPU、不加载模型、不写数据。
+#
+# GitCode 的工作流放在 .gitcode/workflows 下，动作名与 GitHub 不同
+# （checkout-action / setup-python，版本用 @0.0.1，见 GitCode 流水线文档）。
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  lock:
+    runs-on: euleros-2.10.1
+    steps:
+      - uses: checkout-action@0.0.1
+      - uses: setup-python@0.0.1
+        with:
+          python-version: "3.11"
+      - name: install minimal deps (pipeline imports yaml at module level)
+        run: pip install pyyaml
+      - name: run cross-platform lock test
+        run: python scripts/test_lock.py
+      - name: run 工作台 job-table contract test
+        run: python scripts/test_jobs.py

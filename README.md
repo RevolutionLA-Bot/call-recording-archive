@@ -9,11 +9,13 @@
 ![零上云](https://img.shields.io/badge/零上云-63b3a5?style=flat-square)
 [![engine: FunASR](https://img.shields.io/badge/engine-FunASR%20%C2%B7%20SenseVoice-7f8ea3?style=flat-square)](https://github.com/modelscope/FunASR)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-63b3a5?style=flat-square)
-[![locks](https://github.com/RevolutionLA/call-recording-archive/actions/workflows/locks.yml/badge.svg)](https://github.com/RevolutionLA/call-recording-archive/actions/workflows/locks.yml)
+[![CI: locks · jobs](https://img.shields.io/badge/CI-locks%20%C2%B7%20jobs-63b3a5?style=flat-square)](.gitcode/workflows/locks.yml)
 
 **Local-first — nothing leaves your machine once the models are prepared and the summarization endpoint is local (the default).**
 
 觉得有用？点个 ⭐ 是对作者最直接的鼓励。
+
+**仓库主站**：[gitcode.com/LLLAAAAA/call-recording-archive](https://gitcode.com/LLLAAAAA/call-recording-archive)（`git clone` 用这个地址；旧 GitHub 仓库已停用）。CI 在 `.gitcode/workflows/locks.yml`，只跑两件事：Linux 的 `flock` 分支和工作台按钮契约表；本地随时可复跑 `python scripts/test_lock.py` 与 `python scripts/test_jobs.py`。
 
 </div>
 
@@ -189,7 +191,7 @@ graph + voices + web 驾驶舱（FastAPI + 自绘 Canvas / ECharts，全本地�
   title  = {CallRec: An Fully Offline Archive for Phone Call Recordings},
   author = {RevolutionLA},
   year   = {2026},
-  url    = {https://github.com/RevolutionLA/call-recording-archive},
+  url    = {https://gitcode.com/LLLAAAAA/call-recording-archive},
   license = {MIT}
 }
 ```
@@ -202,7 +204,7 @@ graph + voices + web 驾驶舱（FastAPI + 自绘 Canvas / ECharts，全本地�
 
 ## 联系与贡献
 
-Issues 和 PR 欢迎。改流水线请保持「断点续跑」和「默认配置下数据不出机器」两条底线。
+Issue 和 PR 请提到 [GitCode 仓库](https://gitcode.com/LLLAAAAA/call-recording-archive/issues)。改流水线请保持「断点续跑」和「默认配置下数据不出机器」两条底线。
 
 本项目经过一轮公开的三方代码评审（评审 → 复核 → 回复），真 bug、误判更正与防回归清单都整理在 [docs/review-summary.md](docs/review-summary.md)。
 

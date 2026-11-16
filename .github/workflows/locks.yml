@@ -1,5 +1,8 @@
 name: locks
 
+# 现在的主线 CI 是 .gitcode/workflows/locks.yml；这份 GitHub 版留着仅作参考
+# （GitHub 账号已停用，Actions 不会运行）。
+
 # The flock branch of pipeline._acquire_lock (Linux/macOS) has never executed on
 # the dev box (Windows-only). This workflow runs scripts/test_lock.py -- the
 # real function, no stubs -- on each OS so both lock paths are kernel-verified.
