@@ -72,6 +72,19 @@ def http_host(c):
     return "127.0.0.1" if c["host"] in ("0.0.0.0", "::", "") else c["host"]
 
 
+def first_lan_ip() -> str:
+    """本机在局域网里的地址。UDP connect 不真正发包，只是让内核挑一条出网路由。"""
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            s.connect(("10.255.255.255", 1))
+            return s.getsockname()[0]
+        finally:
+            s.close()
+    except OSError:
+        return "127.0.0.1"
+
+
 def probe(port, timeout=1.5):
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/overview", timeout=timeout) as r:
@@ -219,8 +232,12 @@ def start(c, auto: bool) -> int:
         with open(LOG, "a", encoding="utf-8", errors="replace") as f:
             f.write(f"\n[{time.strftime('%Y-%m-%d %H:%M:%S')}] 配置端口 {want} 无法绑定（多半被 Windows/Hyper-V "
                     f"保留），改用 {port}\n")
+    # 传给服务端的是**配置里真实的绑定地址**，不是给浏览器用的那个。
+    # 原来这里传的是 http_host(c)，它把 0.0.0.0 映射成 127.0.0.1 —— 用户在
+    # config.yaml 里配 0.0.0.0 想让手机访问，结果永远只监听本机，且没有任何提示。
+    bind_host = c["host"] or "127.0.0.1"
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1",
-               CALLREC_HOST=http_host(c), CALLREC_PORT=str(port))
+               CALLREC_HOST=bind_host, CALLREC_PORT=str(port))
     LOG.parent.mkdir(exist_ok=True)
     (ROOT / "data").mkdir(exist_ok=True)
     logf = open(LOG, "a", encoding="utf-8", errors="replace")
@@ -248,6 +265,13 @@ def start(c, auto: bool) -> int:
         return 1
     if auto:
         post(port, "/api/jobs/auto")
+    if bind_host in ("0.0.0.0", "::"):
+        # 配了对外监听就把可以分享的地址写进日志 —— 否则用户配了 0.0.0.0 也无从知道
+        # 手机该输什么，只能猜。
+        lan = first_lan_ip()
+        with open(LOG, "a", encoding="utf-8", errors="replace") as f:
+            f.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] 监听 {bind_host}:{port}，"
+                    f"局域网访问：http://{lan}:{port}/\n")
     webbrowser.open(f"http://{http_host(c)}:{port}/")
     logf.close()
     return 0

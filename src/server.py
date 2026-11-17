@@ -1,9 +1,10 @@
 """FastAPI cockpit: search / stats dashboard / call detail / voices / graph."""
 from __future__ import annotations
-import json, sqlite3
+import ipaddress, json, sqlite3
 from pathlib import Path
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, HTMLResponse
+from urllib.parse import urlsplit
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config, db as dbm
@@ -13,6 +14,57 @@ WEB = ROOT / "web"
 
 app = FastAPI(title="通话录音档案库")
 _cfg = None
+
+
+# ============================================================================
+# 访问控制：这是一个本机工具，不是公网服务
+# ============================================================================
+# 原实现没有任何校验。一旦为了「手机也能看」而把 web.host 配成 0.0.0.0，
+# 整个局域网都能直接调用 POST /api/sources 把录音目录指向任意路径、再触发扫描，
+# 也能把全部通话元数据读走。更隐蔽的一条是 DNS rebinding：恶意页面把自己解析到
+# 127.0.0.1，浏览器于是认为它与驾驶舱同源，直接绕开同源策略发 POST。
+#
+# 两道最小防线，都不影响正常使用：
+#   1) Host 必须是 IP 字面量或 localhost —— rebinding 靠的是域名，这条直接掐断；
+#   2) 带 Origin 的请求，Origin 的主机部分也必须过第 1 条 —— 挡住跨源 CSRF。
+def _host_allowed(host_header: str) -> bool:
+    if not host_header:
+        return True                      # 无 Host（HTTP/1.0 客户端/本地脚本），不构成 rebinding
+    name = host_header.strip().lower()
+    if name.startswith("["):             # [::1]:8760
+        name = name[1:name.find("]")] if "]" in name else name
+    elif name.count(":") == 1:           # host:port
+        name = name.rsplit(":", 1)[0]
+    if name in ("localhost", "::1", ""):
+        return True
+    try:
+        ipaddress.ip_address(name)
+        return True
+    except ValueError:
+        return False
+
+
+def _origin_allowed(origin: str) -> bool:
+    try:
+        parts = urlsplit(origin)
+    except ValueError:
+        return False
+    if parts.scheme not in ("http", "https"):
+        return False
+    return _host_allowed(parts.netloc)
+
+
+@app.middleware("http")
+async def local_only(request: Request, call_next):
+    if not _host_allowed(request.headers.get("host", "")):
+        return JSONResponse(
+            {"detail": "拒绝访问：Host 头不是本机地址。若用域名访问，请改用 IP。"},
+            status_code=403)
+    origin = request.headers.get("origin")
+    if origin and not _origin_allowed(origin):
+        return JSONResponse(
+            {"detail": "拒绝访问：跨源请求被拒绝。"}, status_code=403)
+    return await call_next(request)
 
 
 def cfg():
