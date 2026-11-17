@@ -441,8 +441,18 @@ def voices():
 
 @app.get("/api/voice-file/{name}/{fn}")
 def voice_file(name: str, fn: str):
-    p = (Path(cfg()["voices_dir"]) / name / fn).resolve()
-    if not str(p).startswith(str(Path(cfg()["voices_dir"]).resolve())) or not p.exists():
+    base = Path(cfg()["voices_dir"]).resolve()
+    p = (base / name / fn).resolve()
+    # 不能用 str.startswith 判越界：字符串前缀会把兄弟目录放进来 ——
+    # base=C:\data\voices，而 ..\voices-backup\x.wav 解析后是 C:\data\voices-backup\x.wav，
+    # 前者以 C:\data\voices 开头，前缀检查通过，于是能读走 voices_dir 之外的文件。
+    # 改为按路径层级判断（relative_to 在 3.6+ 即可用，is_relative_to 要 3.9）。
+    try:
+        p.relative_to(base)
+        inside = True
+    except ValueError:
+        inside = False
+    if not inside or not p.exists():
         raise HTTPException(404)
     return FileResponse(p)
 
