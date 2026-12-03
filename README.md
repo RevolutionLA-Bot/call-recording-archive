@@ -17,6 +17,8 @@
 
 **仓库主站**：[gitcode.com/LLLAAAAA/call-recording-archive](https://gitcode.com/LLLAAAAA/call-recording-archive)（`git clone` 用这个地址；旧 GitHub 仓库已停用）。CI 在 `.gitcode/workflows/locks.yml`，只跑两件事：Linux 的 `flock` 分支和工作台按钮契约表；本地随时可复跑 `python scripts/test_lock.py` 与 `python scripts/test_jobs.py`。
 
+<p align="center"><sub>同步维护于 <a href="https://gitcode.com/LLLAAAAA/call-recording-archive">GitCode</a> 与 <a href="https://github.com/RevolutionLA-Bot/call-recording-archive">GitHub</a>，两边内容保持一致</sub></p>
+
 </div>
 
 ---
