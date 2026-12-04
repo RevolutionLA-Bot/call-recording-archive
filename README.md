@@ -15,7 +15,7 @@
 
 觉得有用？点个 ⭐ 是对作者最直接的鼓励。
 
-**仓库主站**：[gitcode.com/LLLAAAAA/call-recording-archive](https://gitcode.com/LLLAAAAA/call-recording-archive)（`git clone` 用这个地址；旧 GitHub 仓库已停用）。CI 在 `.gitcode/workflows/locks.yml`，只跑两件事：Linux 的 `flock` 分支和工作台按钮契约表；本地随时可复跑 `python scripts/test_lock.py` 与 `python scripts/test_jobs.py`。
+**仓库**：[GitHub](https://github.com/RevolutionLA-Bot/call-recording-archive) · [GitCode](https://gitcode.com/LLLAAAAA/call-recording-archive)（两处同步，`git clone` 任选其一）。CI 在 `.gitcode/workflows/locks.yml`，只跑两件事：Linux 的 `flock` 分支和工作台按钮契约表；本地随时可复跑 `python scripts/test_lock.py` 与 `python scripts/test_jobs.py`。
 
 <p align="center"><sub>同步维护于 <a href="https://gitcode.com/LLLAAAAA/call-recording-archive">GitCode</a> 与 <a href="https://github.com/RevolutionLA-Bot/call-recording-archive">GitHub</a>，两边内容保持一致</sub></p>
 
@@ -202,6 +202,14 @@ graph + voices + web 驾驶舱（FastAPI + 自绘 Canvas / ECharts，全本地�
   license = {MIT}
 }
 ```
+
+## 找得到我 / Find me
+
+刘昂（RevolutionLA）—— 做本地优先的 AI 工具、开源硬件和昇腾部署。这个项目在 [GitHub](https://github.com/RevolutionLA-Bot/call-recording-archive) 与 [GitCode](https://gitcode.com/LLLAAAAA/call-recording-archive) 同步维护。
+
+[GitHub 主页](https://github.com/RevolutionLA-Bot) · [GitCode 主页](https://gitcode.com/LLLAAAAA) · [个人站](https://revolutionla-bot.github.io/) · 公众号《理工男的内心骄傲》
+
+有问题请开 Issue；想聊聊合作，欢迎邮件 [liuang0307@foxmail.com](mailto:liuang0307@foxmail.com)。
 
 ## 许可与免责
 
